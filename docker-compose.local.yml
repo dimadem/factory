@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8787:8000"
+    volumes:
+      - model_cache:/app/model_cache
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    develop:
+      watch:
+        - action: sync
+          path: ./app
+          target: /app/app
+          ignore:
+            - "**/__pycache__/**"
+            - "**/*.pyc"
+            - "**/*.pyo"
+            - "**/.*.swp"
+        - action: rebuild
+          path: pyproject.toml
+
+volumes:
+  model_cache:
